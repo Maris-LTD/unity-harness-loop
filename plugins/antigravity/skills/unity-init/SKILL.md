@@ -16,6 +16,7 @@ Run the scripts in this skill's `scripts/` folder from **Bash**, as `bash <skill
 |---|---|
 | `create_project.sh <target> <editor> [template]` | Create a project in `<target>`, even when it already has files such as `References/`. It builds in `<parent>/_create_<name>` and then moves the project in. Default template: `com.unity.template.urp-blank` |
 | `edit_manifest.js [--project d] --add id@ver --remove id` | Add, change or remove packages in `Packages/manifest.json` |
+| `setup_project_settings.js [--project d] [--run-in-background]` | Configure permanent `runInBackground: 1` in `ProjectSettings/ProjectSettings.asset` |
 | `configure_harness.js --tests A --include p1,p2 --scene S --expect T` | Fill `.unity-harness/config.json` after `unity-harness init` |
 | `wait_editor_ready.sh <project> [timeoutSec]` | Poll `unity status` until this project's Editor is `ready` (default 900 s) |
 
@@ -39,7 +40,11 @@ bash <skill>/scripts/create_project.sh "C:/Users/me/Works/MyGame" 6000.3.16f1
 - If the script fails, it removes the staging folder. A name conflict leaves the new project in staging, and the
   script says so.
 
-## 3. Packages
+## 3. Packages & AI/CLI integration
+Install both essential AI and CLI packages:
+- `com.unity.pipeline`: Enables Unity CLI headless operations (`unity status`, `unity compile`, `unity command`).
+- `com.unity.ai.assistant`: Connects AI Assistant integration into the project.
+
 ```bash
 unity pipeline install --project-path "$(cygpath -w "$PWD")" --package-version 0.8.0-exp.1 --json --no-banner
 node <skill>/scripts/edit_manifest.js --add com.unity.ai.assistant@2.20.0-pre.1 \
@@ -49,7 +54,14 @@ node <skill>/scripts/edit_manifest.js --add com.unity.ai.assistant@2.20.0-pre.1 
   6000.3.16f1. `unity pipeline list-versions` shows the pipeline versions.
 - Removing the template extras is a default, not a rule. Keep any of them the user wants.
 
-## 4. Git
+## 4. Run in Background configuration
+Ensure the Unity Editor does not freeze or drop CLI connection when unfocused:
+```bash
+node <skill>/scripts/setup_project_settings.js --run-in-background
+```
+*(Note: `unity-harness init` in step 6 will also automatically verify and enable this in `ProjectSettings/ProjectSettings.asset` if present).*
+
+## 5. Git
 - Copy `.gitignore` from a sibling project, or use the standard Unity one.
 - Then check that it does not hide files this project must version. A real case: the foodhunt `.gitignore` ignored
   `.claude`, `docs` and `memory`, which blocked the in-repo memory. Test with:
@@ -57,7 +69,7 @@ node <skill>/scripts/edit_manifest.js --add com.unity.ai.assistant@2.20.0-pre.1 
   Fixes are in the `game-memory` skill.
 - `git init -b main`.
 
-## 5. Harness config
+## 6. Harness config
 ```bash
 unity-harness init
 node <skill>/scripts/configure_harness.js --tests MyGame.Tests.EditMode \
@@ -67,10 +79,11 @@ node <skill>/scripts/configure_harness.js --tests MyGame.Tests.EditMode \
 - On a fresh project, `init` picks `SampleScene` and finds no tests. Point the config at the names from step 1, even
   though the files do not exist yet. The feature brief must name them the same way.
 - `unity-harness init` creates `.unity-harness/.gitignore`, which ignores `state/` and `runs/`. Commit `config.json`.
+- `unity-harness init` also verifies `runInBackground: 1` and reports package status for `com.unity.pipeline` and `com.unity.ai.assistant`.
 - Commit now: `git add -A && git commit -m "Init <engine> project <Game>"`. This keeps the Editor's first-import
   changes in a separate commit.
 
-## 6. Open the Editor and wait
+## 7. Open the Editor and wait
 - `unity projects open "<win path>" --json --no-banner` can outlast a 2-minute tool timeout while the first import
   runs. Start it in the background, then run
   `bash <skill>/scripts/wait_editor_ready.sh <project> 900`.
@@ -79,7 +92,7 @@ node <skill>/scripts/configure_harness.js --tests MyGame.Tests.EditMode \
 - With several Editors open, `unity command` and `unity-harness` find the target from the current directory. Run
   them from the project root, or set `UNITY_PROJECT_PATH`.
 
-## 7. Baseline
+## 8. Baseline
 - `unity-harness compile` must PASS.
 - The Editor rewrites `Packages/packages-lock.json`, URP assets, and adds `ProjectSettings/Packages/`. Commit them as
   the second baseline, e.g. "Add pipeline and AI assistant packages". `git status --short` must be empty before the
