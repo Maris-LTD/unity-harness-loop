@@ -212,5 +212,125 @@ ui.backgroundFX = (screen, p = {}) => {
 ui.upper = str => str.replace(/[^\s\-/]+/g, w => /\d/.test(w) ? w : w.toUpperCase());
 ui.isUpper = str => ui.upper(str) === str;
 
+// ==========================================
+// WIREFRAME HELPERS (Low-Fidelity Grayscale)
+// ==========================================
+
+ui.wireScreen = (name, x, y, w = ui.W, h = ui.H) => {
+  const b = penpot.createBoard();
+  b.name = name.startsWith('Wireframe - ') ? name : `Wireframe - ${name}`;
+  b.resize(w, h); b.x = x; b.y = y;
+  b.fills = ui.solid('#F3F4F6'); // neutral light gray
+  b.strokes = ui.stroke('#D1D5DB', 2);
+  penpot.root.appendChild(b);
+  return b;
+};
+
+ui.wireBox = (parent, name, x, y, w, h, label, bg = '#FFFFFF', strokeColor = '#D1D5DB', radius = 16) => {
+  const r = ui.rect(parent, name, x, y, w, h, ui.solid(bg), radius);
+  r.strokes = ui.stroke(strokeColor, 2);
+  if (label) {
+    const t = ui.text(parent, `${name} Label`, label, { size: 28, color: '#4B5563', w, x, y });
+    t.y = y + (h - t.height) / 2;
+  }
+  return r;
+};
+
+ui.wireButton = async (parent, name, x, y, w, h, label, isPrimary = true, radius = 20) => {
+  const bg = isPrimary ? '#374151' : '#FFFFFF';
+  const textColor = isPrimary ? '#FFFFFF' : '#374151';
+  const strokeColor = isPrimary ? '#1F2937' : '#9CA3AF';
+  
+  const b = ui.board(parent, name, x, y, w, h);
+  const rect = ui.rect(b, 'Face', x, y, w, h, ui.solid(bg), radius);
+  rect.strokes = ui.stroke(strokeColor, 2);
+  
+  const text = ui.text(b, 'Label', ui.upper(label), {
+    size: 40,
+    color: textColor,
+    w,
+    x,
+    y
+  });
+  await ui.centerY(text, y, h);
+  return b;
+};
+
+ui.wirePlaceholder = (parent, name, x, y, w, h, label) => {
+  const g = ui.board(parent, name, x, y, w, h, ui.solid('#E5E7EB'), false);
+  g.strokes = ui.stroke('#9CA3AF', 2);
+  g.borderRadius = 16;
+
+  const t = ui.text(g, 'Placeholder Text', `[ ${label || name} ]`, {
+    size: 32,
+    color: '#6B7280',
+    w,
+    x,
+    y
+  });
+  t.y = y + (h - t.height) / 2;
+  return g;
+};
+
+ui.wireTopBar = (screen, items = ['COINS: 100', 'GEMS: 5', 'SETTINGS']) => {
+  const h = 240;
+  const bar = ui.wireBox(screen, 'Top Bar (Wireframe)', screen.x, screen.y, screen.width, h, '', '#FFFFFF', '#D1D5DB', 0);
+  const pillW = Math.round((screen.width - 120) / items.length);
+  const startX = screen.x + 60;
+  const pillY = screen.y + 120;
+  
+  items.forEach((item, i) => {
+    ui.wireBox(screen, `Item - ${item}`, startX + i * pillW + 10, pillY, pillW - 20, 80, item, '#F3F4F6', '#9CA3AF', 24);
+  });
+  return bar;
+};
+
+ui.wireBottomNav = (screen, tabs = ['HOME', 'HERO', 'BATTLE', 'SHOP']) => {
+  const h = 220;
+  const barY = screen.y + screen.height - h;
+  const bar = ui.wireBox(screen, 'Bottom Nav (Wireframe)', screen.x, barY, screen.width, h, '', '#FFFFFF', '#D1D5DB', 0);
+  const tabW = Math.round(screen.width / tabs.length);
+  
+  tabs.forEach((tab, i) => {
+    const tx = screen.x + i * tabW;
+    ui.wirePlaceholder(screen, `Icon - ${tab}`, tx + (tabW - 70) / 2, barY + 30, 70, 70, 'ICO');
+    ui.text(screen, `Label - ${tab}`, tab, { size: 24, color: '#374151', w: tabW, x: tx, y: barY + 120 });
+  });
+  return bar;
+};
+
+ui.wirePopup = async (screen, name, title, contentH = 600, buttons = [{ label: 'CONTINUE', primary: true }]) => {
+  const overlay = ui.rect(screen, 'Dim Overlay (Wireframe)', screen.x, screen.y, screen.width, screen.height, ui.solid('#000000', 0.45));
+  
+  const popW = Math.round(screen.width * 0.86);
+  const popX = screen.x + (screen.width - popW) / 2;
+  const totalH = 140 + contentH + 60 + 140 + 60; // title + content + gap + buttons + pad
+  const popY = screen.y + (screen.height - totalH) / 2;
+  
+  const frame = ui.wireBox(screen, name, popX, popY, popW, totalH, '', '#FFFFFF', '#9CA3AF', 32);
+  
+  // Title Ribbon wireframe
+  ui.wireBox(screen, 'Title Ribbon', popX + 40, popY - 40, popW - 80, 100, title || name, '#374151', '#1F2937', 24);
+  
+  // Close X button
+  ui.wireButton(screen, 'Close X', popX + popW - 60, popY - 30, 70, 70, 'X', false, 35);
+  
+  // Content placeholder
+  ui.wirePlaceholder(screen, 'Content Area', popX + 40, popY + 90, popW - 80, contentH, 'Illustration / Main Message');
+  
+  // Action buttons
+  const btnY = popY + 90 + contentH + 40;
+  if (buttons.length === 1) {
+    const btnW = Math.round(popW * 0.65);
+    await ui.wireButton(screen, 'Action Button', popX + (popW - btnW) / 2, btnY, btnW, 110, buttons[0].label, buttons[0].primary !== false);
+  } else if (buttons.length >= 2) {
+    const btnW = Math.round((popW - 120) / 2);
+    await ui.wireButton(screen, 'Secondary Button', popX + 40, btnY, btnW, 110, buttons[0].label, false);
+    await ui.wireButton(screen, 'Primary Button', popX + popW - 40 - btnW, btnY, btnW, 110, buttons[1].label, true);
+  }
+  
+  return frame;
+};
+
 storage.ui = ui;
 return Object.keys(ui);

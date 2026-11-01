@@ -105,3 +105,19 @@ Luật 10 cũ (Title Case) đã bỏ: căn giữa chữ trong nút chuyển sang
 
 ## Nền màn
 Mặc định không dùng ảnh phong cảnh: gradient dọc cùng tông, quầng sáng giữa màn, vài bokeh trắng 6%, lưới chấm tròn so le trắng 9% (`ui.backgroundFX`). Nếu có ảnh nền thì ẩn đi, không xoá.
+
+## 20. Quy chuẩn Wireframe & Hợp đồng chuyển đổi (Wireframe-to-Screen Contract)
+- **Quy ước Wireframe (Low-fi):**
+  - Dùng bảng màu trung tính sạch sẽ (Grayscale): Nền board xám nhạt (`#F3F4F6`), khung nội dung trắng (`#FFFFFF`), viền nét mỏng xám (`#D1D5DB`), nút phẳng xám đậm (`#374151`) hoặc trắng outline.
+  - Không dùng gradient 3D, không làm gloss vệt bóng kính, không làm shadow blur lớn.
+  - Các ô hình ảnh/icon là hộp `ui.wirePlaceholder` có nhãn rõ ràng (ví dụ `[Icon: Coin]`, `[Hero Art]`).
+- **Hợp đồng chuyển đổi bắt buộc sang Screen (Conversion Contract):**
+  1. **Bảo toàn Bố cục (Layout Fidelity 1:1):** Tọa độ trục Y, khoảng cách giữa các phần tử và kích thước vùng chứa (Content Frame, chiều cao Popup) từ Wireframe đã duyệt PHẢI giữ nguyên 100%. Tuyệt đối không tự ý dịch chuyển quá 10px hoặc thay đổi tỷ lệ khung đã chốt.
+  2. **Bảo toàn Nút & Thứ tự (CTA Mapping):**
+     - Nút Wireframe Primary (xám đậm) → chuyển thành `Popup Button` Variant `Primary` (xanh lá viền vàng).
+     - Nút Wireframe Secondary (trắng outline) → chuyển thành `Popup Button` Variant `Secondary` (xanh dương).
+     - Nút Wireframe Close X → chuyển thành nút đóng đỏ tròn.
+     - Giữ nguyên 100% nhãn chữ (Label) trên các nút.
+  3. **Thay thế Placeholder bằng Asset thật:** Từng ô `wirePlaceholder` phải được thay thế chính xác bằng Sprite tương ứng từ `UI Pack`, giữ nguyên tỷ lệ quang học (`ui.optical`).
+  4. **Không xoá Wireframe gốc (Non-destructive):** Luôn tạo Screen ở board riêng `Screen - <Tên màn>` đặt cạnh `Wireframe - <Tên màn>`.
+  5. **Tự đối soát Side-by-side:** Xuất ảnh PNG cả hai board và tự kiểm tra xem có bất kỳ sự sai lệch nào về cấu trúc hoặc nội dung trước khi bàn giao cho user.

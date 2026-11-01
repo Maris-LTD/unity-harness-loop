@@ -79,3 +79,4 @@ Once all stories are processed:
    - **Autonomous Decisions Log:** Full list of decisions made automatically during `autonomous-research`, with rationales and reference links.
    - **Modified Files:** Comprehensive list of files touched.
 3. Update `production/session-state/active.md` checkpoint.
+
