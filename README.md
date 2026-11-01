@@ -42,6 +42,7 @@ A brief → stories → done pipeline with director, lead and specialist agents,
 | `game-tasks` | Implementable stories with type, acceptance criteria and evidence |
 | `game-readiness` | READY / NEEDS WORK / BLOCKED check before implementation |
 | `game-dev` | Implements one story through the harness |
+| `game-batch-dev` | Batch orchestrator: runs readiness → dev → done sequentially across stories via isolated subagents (`supervised`, `safe-isolated`, `autonomous-research`) |
 | `game-done` | Verifies criteria and evidence, reviews, closes the story, names the next one |
 | `game-code-review`, `game-qa-plan` | Architectural review on top of `unity-reviewer` and the harness (required at `full`, optional at `standard`: the `unity-dev` workflow already reviews the diff and `game-done` reuses that review); sprint QA plan |
 | `game-sprint-plan`, `game-sprint-status` | Sprint plan and a read-only burndown snapshot |

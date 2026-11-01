@@ -44,3 +44,4 @@ if (modified) {
   fs.writeFileSync(settingsFile, content, 'utf8');
   console.log('saved ProjectSettings/ProjectSettings.asset');
 }
+
