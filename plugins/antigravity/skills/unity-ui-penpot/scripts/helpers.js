@@ -30,7 +30,7 @@ ui.ensureTokens = (overrides = {}) => {
   let created = 0;
   for (const [type, items] of Object.entries(ui.DEFAULT_TOKENS))
     for (const [name, value] of Object.entries(items))
-      if (!set.tokens.find(t => t.name === name)) { set.addToken({ type, name, value: overrides[name] ?? value }); created++; }
+      if (!ui.findToken(name)) { set.addToken({ type, name, value: overrides[name] ?? value }); created++; }
   return created;
 };
 ui.setToken = (type, name, value) => {
@@ -39,8 +39,10 @@ ui.setToken = (type, name, value) => {
   if (ex) ex.remove();
   return set.addToken({ type, name, value });
 };
+ui.findToken = n => ui.set()?.tokens.find(t => t.name === n)
+  || penpot.library.local.tokens.sets.filter(s => s.active).flatMap(s => s.tokens).find(t => t.name === n) || null;
 ui.tok = n => {
-  const t = ui.set()?.tokens.find(t => t.name === n);
+  const t = ui.findToken(n);
   if (!t) throw new Error('Missing token ' + n + ' (run ui.ensureTokens())');
   return t.resolvedValue ?? t.value;
 };

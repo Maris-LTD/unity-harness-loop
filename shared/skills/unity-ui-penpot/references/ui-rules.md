@@ -104,7 +104,7 @@ Luật 10 cũ (Title Case) đã bỏ: căn giữa chữ trong nút chuyển sang
 - `ui.audit` báo lỗi khi popup có ảnh minh hoạ mà không có Content Frame, ảnh nằm ngoài Content Frame, Content Frame không nhạt hơn Frame, hoặc sai thứ tự Ảnh → Chữ → Nút.
 
 ## Nền màn
-Mặc định không dùng ảnh phong cảnh: gradient dọc cùng tông, quầng sáng giữa màn, vài bokeh trắng 6%, lưới chấm tròn so le trắng 9% (`ui.backgroundFX`). Nếu có ảnh nền thì ẩn đi, không xoá.
+Có asset `asset/bg/*` thì dùng nó làm nền (không ẩn, không vẽ đè). Nếu không có, mặc định không dùng ảnh phong cảnh: gradient dọc cùng tông, quầng sáng giữa màn, vài bokeh trắng 6%, lưới chấm tròn so le trắng 9% (`ui.backgroundFX`).
 
 ## 20. Quy chuẩn Wireframe & Hợp đồng chuyển đổi (Wireframe-to-Screen Contract)
 - **Quy ước Wireframe (Low-fi):**
@@ -121,3 +121,9 @@ Mặc định không dùng ảnh phong cảnh: gradient dọc cùng tông, quầ
   3. **Thay thế Placeholder bằng Asset thật:** Từng ô `wirePlaceholder` phải được thay thế chính xác bằng Sprite tương ứng từ `UI Pack`, giữ nguyên tỷ lệ quang học (`ui.optical`).
   4. **Không xoá Wireframe gốc (Non-destructive):** Luôn tạo Screen ở board riêng `Screen - <Tên màn>` đặt cạnh `Wireframe - <Tên màn>`.
   5. **Tự đối soát Side-by-side:** Xuất ảnh PNG cả hai board và tự kiểm tra xem có bất kỳ sự sai lệch nào về cấu trúc hoặc nội dung trước khi bàn giao cho user.
+
+## 21. Asset-first và quy ước tên asset
+- Mọi asset user upload phải có tên `asset/<category>/<name>[/<variant>]` (chữ thường, kebab-case) trên shape chứa ảnh. Skill chọn asset theo tên, không nhìn ảnh.
+- Có asset phù hợp thì phải dùng; chỉ tự vẽ khi `ui.hasAsset(key)` false và phải báo user mục thiếu. Không đặt tên lại asset đã đặt tên đúng.
+- Token và component sẵn có của user được dùng trước; không tạo bộ token trùng.
+- `ui.audit` báo lỗi khi màn không dùng asset nào hoặc tự vẽ icon/ảnh minh hoạ đã có asset cùng tên.

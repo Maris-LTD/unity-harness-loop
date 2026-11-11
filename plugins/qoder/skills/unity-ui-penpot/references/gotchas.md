@@ -16,3 +16,6 @@
 - Thêm nhiều phần tử vào board flex: chờ ~300ms để layout tính xong rồi mới đọc vị trí và đặt con bên trong.
 - Card sprite trong các board "UI Pack" có dạng `Card - <file>.png`; ảnh là shape có `fillImage` bên trong card (`ui.spriteSrc`). Một số card có thể trống: xuất board pack ra xem trước khi gán.
 - `ui.audit` là hàm async (đo chữ thật trong nút bằng cách tạm chuyển `growType` sang auto-width rồi trả lại): luôn `await ui.audit(screen)`. Nó nằm trong `scripts/audit.js`, phải nạp sau `helpers.js`.
+- `ui.assets()` / `ui.unnamedAssets()` ưu tiên page có tên chứa `UI Assets` (đổi bằng `ui.ASSET_PAGE`); asset đã đặt tên ở page khác vẫn được tìm nhưng bị asset cùng tên ở page `UI Assets` ghi đè. Chưa đặt tên thì chỉ liệt kê từ page `UI Assets`. Asset trong board `Screen - *`, `Wireframe - *`, `UI Kit*` luôn bị bỏ qua.
+- `ui.nameAssets` phải đặt tên trên shape có `fillImage`; đặt trên card bao ngoài thì `ui.inventory()` vẫn báo `unnamed`.
+- `ui.libComponent` cần thư viện đã kết nối (`penpot.library.connected`); nếu component vẫn không thấy, hỏi user đã nối shared library chưa.

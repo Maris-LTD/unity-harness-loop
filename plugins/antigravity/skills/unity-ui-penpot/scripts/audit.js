@@ -136,6 +136,7 @@ ui.auditText = (s, issues) => {
 ui.audit = async screen => {
   const issues = [], top = screen.y + ui.num('safe.top'), bottom = screen.y + screen.height - ui.num('safe.bottom');
   const all = penpotUtils.findShapes(() => true, screen).filter(s => !s.hidden);
+  if (ui.auditAssets) ui.auditAssets(screen, all, issues);
   const measured = await ui.measureLabels(all.filter(s => s.children?.some(c => c.name === 'Face')));
   for (const p of measured) {
     const rw = p.tw / p.face.width, rh = p.th / p.face.height;
