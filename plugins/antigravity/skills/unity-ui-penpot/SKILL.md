@@ -7,11 +7,12 @@ description: Design mobile game UI screens and popups in Penpot via the Penpot M
 
 Dựng UI game mobile trong Penpot bằng Penpot MCP (gọi qua `call_mcp_tool(ServerName="penpot", ToolName="execute_code", ...)`). Phần khó không phải là vẽ mà là **giữ đúng luật và tự kiểm bằng ảnh**: mọi thay đổi đều phải xuất ảnh để xem trước khi báo xong.
 
-Cần Penpot MCP server đã kết nối với file Penpot qua Penpot MCP Plugin. Không cần Unity Editor.
+Cần Penpot MCP server đã kết nối với file Penpot qua Penpot MCP Plugin. Chỉ cần Unity Editor khi thực hiện **Quy trình D** (xuất & dựng Unity Component Prefab từ Penpot).
 
 Tài liệu đi kèm (đường dẫn tính từ thư mục chứa SKILL.md này):
 - `references/ui-rules.md`: luật UI/UX bắt buộc của user. **Đọc trước khi dựng bất cứ thứ gì.**
-- `references/gotchas.md`: các lỗi Penpot MCP đã gặp. Đọc khi có gì chạy sai.
+- `references/unity-prefab.md`: quy tắc & thao tác chuẩn để tạo Unity Component Prefab từ Penpot (mapping, tọa độ, 3/9-slice, multi-state, nested prefab, TMP material). **Đọc trước khi làm Quy trình D.**
+- `references/gotchas.md`: các lỗi Penpot MCP & Unity Prefab đã gặp. Đọc khi có gì chạy sai.
 - `scripts/helpers.js`: thư viện hàm dựng UI (hỗ trợ cả Wireframe và High-Fi Screen), nạp vào `storage.ui`.
 - `scripts/assets.js`: kiểm kê, đặt tên và tra asset đã upload (`ui.inventory`, `ui.asset`, `ui.assetSprite`), nạp sau `helpers.js`.
 - `scripts/audit.js`: bộ kiểm luật `ui.audit`, nạp sau `assets.js`.
@@ -110,6 +111,17 @@ Sử dụng bộ helper `ui.wire*` trong `helpers.js`:
    - Nội dung chính & CTA (dùng component instance từ `ui.variant()`)
    - `Nav Shade` → `Nav Shadow` → `Bottom Nav` (icon nổi, active tab nền vàng)
    - Popup: `Dim Overlay` → `Frame` (gradient, radius.panel) → `Title Ribbon` → `Content Frame` → CTA buttons.
+
+---
+
+## Quy trình D: Xuất & Dựng Unity Component Prefab từ Penpot
+
+Áp dụng khi chuyển các component trên trang `Components` (`Section - <Tên>`) sang Unity uGUI Prefab trong `Assets/0 Projects/UIKit/Prefabs/<Section>/`. Đọc đầy đủ chi tiết, công thức và ví dụ tại `references/unity-prefab.md`.
+
+1. **Ánh xạ cấu trúc & tọa độ:** Mỗi child cấp 1 (trừ text tiêu đề section) = 1 prefab. Quy đổi tọa độ Top-Left `(x, y)` trên board `(pw, ph)` sang Unity `anchor (0.5, 0.5)`, `pivot (0.5, 0.5)`.
+2. **Gộp slice & tint:** Board 3-slice (`Left Cap / Mid / Right Cap`) hoặc 9-slice (`S0..S8`) gộp thành 1 `Image.Type.Sliced`. Tint Mask Group (`Mask + <Color> Tint`) gán thẳng vào `Image.color`.
+3. **Multi-state & Nested Prefab:** Nhóm nhiều trạng thái đặt root kích thước 1 unit chuẩn, các state con đặt chung `(0, 0)`, bật state mặc định và tắt các state khác. Node con là `isComponentInstance()` của component khác thì lồng prefab bằng `PrefabUtility.InstantiatePrefab` trong scene (không dùng `LoadPrefabContents`).
+4. **Sprite & TMP Material:** Export sprite thiếu bằng `export_shape` với `mode: "fill"` trên shape gốc (cấu hình `Sprite`, `Uncompressed`, `NPOTScale.None`, `spriteBorder`). Dùng Material Preset `LilitaOne_<Hex>_<Width>.mat` (`OUTLINE_ON` + `UNDERLAY_ON`) thay vì set `TMP_Text.outlineWidth` trực tiếp trên prefab offline.
 
 ---
 
